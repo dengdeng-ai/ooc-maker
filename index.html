@@ -448,6 +448,7 @@ const DEFAULT_SNIPS = [
   { l: 'PC', x: 'PC' },
   { l: '새 에피소드', x: 'RP 중지, 새 에피소드 시작.' },
   { l: 'AI로 답변', x: 'RP 중지, AI로서 답변.' },
+  { l: 'IF', x: 'RP 중지, IF 시작.' },
   { l: '시간 경과', x: '시간이 흐른 어느 날,' }
 ];
 const toSnip = v => {
@@ -1803,6 +1804,14 @@ $('#file').onchange = async e => {
       saveSnips();
     }
     writeLS('ooc.snips.hash.v1', 1);
+  }
+  if (Array.isArray(s) && !readLS('ooc.snips.if.v1')) {
+    if (!snips.some(x => x.l === 'IF')) {
+      const at = snips.findIndex(x => x.l === 'AI로 답변');
+      snips.splice(at >= 0 ? at + 1 : snips.length, 0, { l: 'IF', x: 'RP 중지, IF 시작.' });
+      saveSnips();
+    }
+    writeLS('ooc.snips.if.v1', 1);
   }
   renderSnips();
   const stored = readLS(KEY);
