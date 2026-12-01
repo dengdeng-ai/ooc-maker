@@ -450,7 +450,7 @@ const DEFAULT_SNIPS = [
   { l: 'AI로 답변', x: 'RP 중지, AI로서 답변.' },
   { l: 'IF', x: 'RP 중지, IF 시작.' },
   { l: '시간 경과', x: '시간이 흐른 어느 날,' },
-  { l: '설정 참고', x: '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여' }
+  { l: '설정 참고', x: '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여 서술할 것.' }
 ];
 const toSnip = v => {
   if (typeof v === 'string') return v.trim() ? { l: v.trim(), x: v } : null;
@@ -1818,10 +1818,14 @@ $('#file').onchange = async e => {
   if (Array.isArray(s) && !readLS('ooc.snips.ref.v1')) {
     if (!snips.some(x => x.l === '설정 참고')) {
       const at = snips.findIndex(x => x.l === '시간 경과');
-      snips.splice(at >= 0 ? at + 1 : snips.length, 0, { l: '설정 참고', x: '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여' });
+      snips.splice(at >= 0 ? at + 1 : snips.length, 0, { l: '설정 참고', x: '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여 서술할 것.' });
       saveSnips();
     }
     writeLS('ooc.snips.ref.v1', 1);
+  }
+  {
+    const ref = snips.find(x => x.l === '설정 참고' && x.x === '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여');
+    if (ref) { ref.x = '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여 서술할 것.'; saveSnips(); }
   }
   renderSnips();
   const stored = readLS(KEY);
