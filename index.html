@@ -449,7 +449,8 @@ const DEFAULT_SNIPS = [
   { l: '새 에피소드', x: 'RP 중지, 새 에피소드 시작.' },
   { l: 'AI로 답변', x: 'RP 중지, AI로서 답변.' },
   { l: 'IF', x: 'RP 중지, IF 시작.' },
-  { l: '시간 경과', x: '시간이 흐른 어느 날,' }
+  { l: '시간 경과', x: '시간이 흐른 어느 날,' },
+  { l: '설정 참고', x: '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여' }
 ];
 const toSnip = v => {
   if (typeof v === 'string') return v.trim() ? { l: v.trim(), x: v } : null;
@@ -576,7 +577,7 @@ function insertSnip(text){
     const block = false;
     const needNL = block && before && !/\n$/.test(before);
     const needSpaceBefore = !block && before && !/\s$/.test(before) && /^[A-Za-z가-힣{]/.test(text) && !/[\[(*"「『{]$/.test(before);
-    const trail = /[:#,.]$/.test(text) && !/^\s/.test(ta.value.slice(e)) ? ' ' : '';
+    const trail = /([:#,.]|하여)$/.test(text) && !/^\s/.test(ta.value.slice(e)) ? ' ' : '';
     ins = (needNL ? '\n' : needSpaceBefore ? ' ' : '') + text + trail;
     caretS = caretE = s + ins.length;
   }
@@ -1220,6 +1221,7 @@ $('#shareNow').onclick = () => {
 let incoming = null;
 function showPage(id){
   ['main', 'view', 'boardPage'].forEach(x => $('#' + x).classList.toggle('hidden', x !== id));
+  if (id === 'main') layoutSnips();
 }
 let boardLoaded = false;
 function enterBoard(){
@@ -1812,6 +1814,14 @@ $('#file').onchange = async e => {
       saveSnips();
     }
     writeLS('ooc.snips.if.v1', 1);
+  }
+  if (Array.isArray(s) && !readLS('ooc.snips.ref.v1')) {
+    if (!snips.some(x => x.l === '설정 참고')) {
+      const at = snips.findIndex(x => x.l === '시간 경과');
+      snips.splice(at >= 0 ? at + 1 : snips.length, 0, { l: '설정 참고', x: '캐릭터 설정, 세계관, 로어북, 유저노트, 페르소나 설정과 둘의 관계성을 참고하여' });
+      saveSnips();
+    }
+    writeLS('ooc.snips.ref.v1', 1);
   }
   renderSnips();
   const stored = readLS(KEY);
